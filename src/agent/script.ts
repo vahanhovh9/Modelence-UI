@@ -62,7 +62,7 @@ export const INITIAL_TURNS: Turn[] = [
 
 export const SCRIPTS: Step[][] = [
   [
-    { kind: 'text', text: "I'll read the month grid before changing anything." },
+    { kind: 'text', text: "Reading the month grid." },
     {
       kind: 'tool',
       tool: 'Read',
@@ -71,7 +71,7 @@ export const SCRIPTS: Step[][] = [
       output:
         'const days = eachDayOfInterval({ start: startOfWeek(monthStart), end: endOfWeek(monthEnd) }); return days.map((day) => <DayCell key={day.toISOString()} day={day} />);',
     },
-    { kind: 'text', text: 'Day cells come straight off the interval, so the highlight belongs in DayCell.' },
+    { kind: 'text', text: 'Highlight goes in DayCell.' },
     {
       kind: 'tool',
       tool: 'Edit',
@@ -86,10 +86,10 @@ export const SCRIPTS: Step[][] = [
       input: 'npm run build',
       output: 'tsc -b && vite build ✓ 35 modules transformed ✓ built in 384ms',
     },
-    { kind: 'text', text: "Today's cell now renders as a filled pill and events stack beneath it." },
+    { kind: 'text', text: "Today is highlighted." },
   ],
   [
-    { kind: 'text', text: 'Let me find where the sample events are seeded.' },
+    { kind: 'text', text: 'Finding the sample events.' },
     {
       kind: 'tool',
       tool: 'Grep',
@@ -105,7 +105,7 @@ export const SCRIPTS: Step[][] = [
       input: '+ { id: 9, title: "Retro", date: "2026-07-29" },\n+ { id: 10, title: "Release 2.0", date: "2026-07-24" },',
       output: 'Applied 1 edit to src/client/calendar/data.ts',
     },
-    { kind: 'text', text: 'Two more events added — the month header count picks them up automatically.' },
+    { kind: 'text', text: 'Added two events.' },
   ],
   [
     { kind: 'text', text: "Let me verify what's actually on disk." },
@@ -124,8 +124,31 @@ export const SCRIPTS: Step[][] = [
       input: 'npm test -- calendar',
       output: 'Test Files 2 passed (2) Tests 11 passed (11) Duration 1.24s',
     },
-    { kind: 'text', text: 'All green, and the diff is limited to the two files we touched.' },
+    { kind: 'text', text: 'Tests pass.' },
   ],
+];
+
+/** Matches a prompt asking for the app to go red, e.g. "add red colour". */
+export const RED_PROMPT = /\bred\b/i;
+
+/** Replayed when the Product design diary prompt asks for red — it recolours the app. */
+export const RED_SCRIPT: Step[] = [
+  { kind: 'text', text: 'Making buttons and links red.' },
+  {
+    kind: 'tool',
+    tool: 'Edit',
+    label: 'src/client/theme.css',
+    input: '- --button-bg: #111318;\n+ --button-bg: #e5383b;\n- --link: #2b2f36;\n+ --link: #b3202a;',
+    output: 'Applied 1 edit to src/client/theme.css',
+  },
+  {
+    kind: 'tool',
+    tool: 'Bash',
+    label: 'Typecheck and build',
+    input: 'npm run build',
+    output: '✓ built in 402ms',
+  },
+  { kind: 'text', text: 'Done — buttons, event links and today are red.' },
 ];
 
 /** The prompt the Deployments page hands the Prod agent. */

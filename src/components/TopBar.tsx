@@ -11,7 +11,7 @@ import { Tab } from './Tab';
 const TARGETS = ['Web', 'Mobile app', 'Dashboard'] as const;
 type Target = (typeof TARGETS)[number];
 
-const PROJECTS = [
+export const PROJECTS = [
   { name: 'Product design diary', initials: 'PD', tone: 'bg-green-300' },
   { name: 'Marketing site', initials: 'MS', tone: 'bg-[#0a84ff]' },
   { name: 'Internal tools', initials: 'IT', tone: 'bg-[#ff9f0a]' },
@@ -38,8 +38,8 @@ function LogoTile({ onOpenDashboard }: { onOpenDashboard: () => void }) {
   );
 }
 
-function ProjectSwitcher() {
-  const [current, setCurrent] = useState(PROJECTS[0]);
+function ProjectSwitcher({ value, onChange }: { value: string; onChange: (name: string) => void }) {
+  const current = PROJECTS.find((project) => project.name === value) ?? PROJECTS[0];
 
   return (
     <Dropdown
@@ -49,11 +49,14 @@ function ProjectSwitcher() {
           type="button"
           onClick={toggle}
           aria-expanded={open}
-          className="-mx-[4px] flex h-[20px] shrink-0 items-center gap-[6px] rounded-small px-[4px] text-text-selected transition-colors hover:bg-hover"
+          className="-mx-[4px] flex h-[20px] min-w-0 items-center gap-[6px] rounded-small px-[4px] text-text-selected transition-colors hover:bg-hover"
         >
           <ProjectBadge initials={current.initials} tone={current.tone} />
-          <span className="flex shrink-0 items-end gap-[2px]">
-            <span className="text-[13px] font-medium whitespace-nowrap">{current.name}</span>
+          <span className="flex min-w-0 items-end gap-[2px]">
+            {/* Capped on narrow screens so a long name cannot push the controls off the row. */}
+            <span className="max-w-[120px] truncate text-[13px] font-medium whitespace-nowrap lg:max-w-none">
+              {current.name}
+            </span>
             <Icon
               src={assets.chevron12}
               size={12}
@@ -71,7 +74,7 @@ function ProjectSwitcher() {
             selected={project.name === current.name}
             icon={<ProjectBadge initials={project.initials} tone={project.tone} />}
             onClick={() => {
-              setCurrent(project);
+              onChange(project.name);
               close();
             }}
           />
@@ -152,6 +155,8 @@ export function TopBar({
   mode = 'builder',
   target,
   onTargetChange,
+  project,
+  onProjectChange,
 }: {
   version: Version;
   reloading: boolean;
@@ -163,17 +168,20 @@ export function TopBar({
   /** Which surface the pane shows — the shell owns it, so Dashboard can swap the pane. */
   target: Target;
   onTargetChange: (target: Target) => void;
+  /** The shell owns the project, so the agent and preview can react to it. */
+  project: string;
+  onProjectChange: (name: string) => void;
 }) {
   const isV2 = version === 'v2';
 
   if (mode === 'prod') {
     return (
       <header className="flex w-full shrink-0 flex-col items-start px-[12px] py-[10px]">
-        <div className="flex w-full items-center justify-between px-[3px]">
-          <div className="flex w-[729px] shrink-0 items-center gap-[16px]">
-            <div className="flex shrink-0 items-center gap-[22px]">
+        <div className="flex w-full items-center justify-between gap-[12px] px-[3px]">
+          <div className="flex min-w-0 items-center gap-[16px] 2xl:w-[729px] 2xl:shrink-0">
+            <div className="flex min-w-0 items-center gap-[12px] lg:gap-[22px]">
               <LogoTile onOpenDashboard={onOpenDashboard} />
-              <ProjectSwitcher />
+              <ProjectSwitcher value={project} onChange={onProjectChange} />
             </div>
             <StatusBadge />
           </div>
@@ -193,24 +201,38 @@ export function TopBar({
 
   return (
     <header className={`flex w-full shrink-0 flex-col items-start px-[12px] ${isV2 ? 'py-[12px]' : 'py-[10px]'}`}>
-      <div className="flex w-full items-center justify-between px-[3px]">
+      <div className="flex w-full items-center justify-between gap-[12px] px-[3px]">
         {/*
-          The 729px is Figma's measure for where the switcher sits; it is a
-          minimum now, so adding a control beside the switcher pushes the row
-          along rather than overflowing the box.
+          The 729px and the wide gaps are Figma's measures for a full-width
+          window; they only apply at 2xl. Below that the gaps tighten, the
+          GitHub button drops its label and the page controls step aside.
         */}
-        <div className={`flex min-w-[729px] shrink-0 items-center ${isV2 ? 'gap-[114px]' : 'gap-[129px]'}`}>
-          <div className={`flex shrink-0 items-center ${isV2 ? 'gap-[32px]' : 'gap-[22px]'}`}>
+        <div
+          className={`flex min-w-0 items-center gap-[16px] lg:gap-[40px] 2xl:min-w-[729px] 2xl:shrink-0 ${
+            isV2 ? '2xl:gap-[114px]' : '2xl:gap-[129px]'
+          }`}
+        >
+          <div className={`flex min-w-0 items-center ${isV2 ? 'gap-[16px] lg:gap-[32px]' : 'gap-[12px] lg:gap-[22px]'}`}>
             <LogoTile onOpenDashboard={onOpenDashboard} />
-            <ProjectSwitcher />
+            <ProjectSwitcher value={project} onChange={onProjectChange} />
           </div>
-          <div className="flex shrink-0 items-center gap-[24px]">
+          <div className="flex shrink-0 items-center gap-[12px] lg:gap-[24px]">
             <Tab options={TARGETS} value={target} onChange={onTargetChange} />
-            <Button icon={<Icon src={assets.github} size={14} />}>Connect GitHub</Button>
+            <div className="hidden md:block xl:hidden">
+              <Button
+                aria-label="Connect GitHub"
+                title="Connect GitHub"
+                className="!w-[26px] !px-0"
+                icon={<Icon src={assets.github} size={14} />}
+              />
+            </div>
+            <div className="hidden xl:block">
+              <Button icon={<Icon src={assets.github} size={14} />}>Connect GitHub</Button>
+            </div>
           </div>
         </div>
 
-        <div className="flex w-[304px] shrink-0 items-center gap-[12px]">
+        <div className="hidden shrink-0 items-center gap-[12px] lg:flex 2xl:w-[304px]">
           {/*
             Both controls drive the web preview — which page to show and where
             to open it. The console has neither, so the slot empties out.
@@ -230,13 +252,10 @@ export function TopBar({
         </div>
 
         <div className="flex shrink-0 items-center gap-[8px]">
-          {/* V2 adds a run control ahead of Upgrade. */}
+          {/* V2 adds a run control ahead of Publish. */}
           {isV2 && (
             <Button aria-label="Run preview" className="!w-[26px] !px-0" icon={<Icon src={assets.play} />} />
           )}
-          <Button variant="outline" icon={<Icon src={assets.zap} />}>
-            Upgrade
-          </Button>
           <PublishPopover {...publish} />
         </div>
       </div>

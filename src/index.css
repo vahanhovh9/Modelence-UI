@@ -39,14 +39,14 @@
 
   /* ---- Semantic roles: Dark mode ---- */
   --color-bg-canvas: #0e0e0e;
-  --color-bg-container: #232323;
+  --color-bg-container: #181818;
   --color-bg-element-1: #000000;
   --color-bg-element-2: #000000;
-  --color-bg-selected: #363636;
+  --color-bg-selected: #2a2a2a;
   --color-bg-chat: #373445;
 
-  --color-border-main: #2f2f2f;
-  --color-border-highlight: #6e6e6e;
+  --color-border-main: #242424;
+  --color-border-highlight: #4a4a4a;
   --color-border-chat: var(--color-purple-300);
 
   --color-text-main: #d4d1d1;
@@ -66,8 +66,8 @@
   --color-main: #d4d1d1;
 
   /* Surfaces and text introduced by the Prod frame (732:4128). */
-  --color-bg-primary: #2b2b2b;
-  --color-bg-selected-2: #363636;
+  --color-bg-primary: #202020;
+  --color-bg-selected-2: #2a2a2a;
   /*
    * Backgrounds/Bg Container Secondary. The Prod frame nests these panels on
    * Bg primary; in dark that reads as black-on-grey, but in bright both
@@ -75,7 +75,8 @@
    * role to stay visible.
    */
   --color-bg-container-secondary: #000000;
-  --color-border-secondary: #363636;
+  /* Dark uses one separator colour everywhere, so this follows border-main. */
+  --color-border-secondary: var(--color-border-main);
   --color-text-secondary: #a1a1a1;
   --color-button-primary-bg: #ffffff;
   --color-button-primary-text: #000000;
@@ -99,7 +100,7 @@
    * on Bg canvas rather than Bg container, and its syntax ramp is its own —
    * tuned for a full-bleed editor ground rather than for body text.
    */
-  --color-code-line: #242424;
+  --color-code-line: var(--color-border-main);
   --color-code-plain: #e4e6ea;
   --color-code-muted: #737884;
   --color-code-key: #f8c41a;

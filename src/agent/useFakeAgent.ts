@@ -63,7 +63,7 @@ export function useFakeAgent(kind: 'build' | 'prod' = 'build') {
   }, []);
 
   const send = useCallback(
-    async (text: string) => {
+    async (text: string, options: { script?: Step[]; onDone?: () => void } = {}) => {
       const prompt = text.trim();
       if (!prompt || busy) return;
 
@@ -73,8 +73,8 @@ export function useFakeAgent(kind: 'build' | 'prod' = 'build') {
 
       const userId = nextId.current++;
       const agentId = nextId.current++;
-      const script = scripts[scriptIndex.current % scripts.length];
-      scriptIndex.current += 1;
+      // A caller-supplied script (e.g. a recolour) does not advance the rotation.
+      const script = options.script ?? scripts[scriptIndex.current++ % scripts.length];
 
       setTurns((prev) => [
         ...prev,
@@ -111,14 +111,14 @@ export function useFakeAgent(kind: 'build' | 'prod' = 'build') {
           const last = acc.length - 1;
           if (!(await typeInto(step.text, (partial) => (acc[last] = { kind: 'text', text: partial })))) return;
         } else {
+          // Tool detail is collapsed in the transcript, so it lands whole after
+          // a pause instead of typing out text nobody is reading.
           acc.push({ kind: 'tool', tool: step.tool, label: step.label, input: '', output: '' });
-          const last = acc.length - 1;
           flush();
-          await sleep(260);
-
-          if (!(await typeInto(step.input, (partial) => (acc[last] = { ...step, input: partial, output: '' })))) return;
-          await sleep(520);
-          if (!(await typeInto(step.output, (partial) => (acc[last] = { ...step, output: partial })))) return;
+          await sleep(900);
+          if (!alive()) return;
+          acc[acc.length - 1] = { ...step };
+          flush();
         }
 
         await sleep(340);
@@ -132,6 +132,7 @@ export function useFakeAgent(kind: 'build' | 'prod' = 'build') {
         durationMs: Date.now() - startedAt,
       }));
       setBusy(false);
+      options.onDone?.();
     },
     [busy, patchAgentTurn, scripts]
   );
