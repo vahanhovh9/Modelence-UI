@@ -1,4 +1,5 @@
 import { assets } from '../assets';
+import { ACCENTS, type Accent } from './CalendarApp';
 import { Button } from './Button';
 import { Icon } from './Icon';
 import { StatusDot } from './StatusBadge';
@@ -21,7 +22,10 @@ const LEAD = 3;
 const EVENTS: Record<number, string> = { 8: 'Design review', 14: 'Sprint planning', 20: 'Product demo' };
 
 /** The generated app as it renders on a handset — drawn, not screenshotted. */
-function PhoneScreen() {
+function PhoneScreen({ tint }: { tint?: Accent }) {
+  // Only the marks the user acts on take the accent: today and the event links.
+  const accent = tint ? ACCENTS[tint].solid : '#7151f5';
+  const todayFill = tint ? ACCENTS[tint].solid : BEZEL;
   return (
     <div
       style={{ containerType: 'size' }}
@@ -71,7 +75,7 @@ function PhoneScreen() {
                   height: '7cqw',
                   fontSize: '3.2cqw',
                   fontWeight: today ? 700 : 500,
-                  background: today ? BEZEL : 'transparent',
+                  background: today ? todayFill : 'transparent',
                   color: today ? '#ffffff' : BEZEL,
                 }}
               >
@@ -82,7 +86,7 @@ function PhoneScreen() {
                   width: '1.4cqw',
                   height: '1.4cqw',
                   borderRadius: 999,
-                  background: EVENTS[day] ? '#7151f5' : 'transparent',
+                  background: EVENTS[day] ? accent : 'transparent',
                 }}
               />
             </span>
@@ -95,11 +99,13 @@ function PhoneScreen() {
           <span
             key={day}
             className="flex shrink-0 items-center gap-[3cqw] rounded-[2.4cqw]"
-            style={{ background: '#f3f3f5', padding: '2.6cqw 3cqw' }}
+            style={{ background: tint ? ACCENTS[tint].linkBg : '#f3f3f5', padding: '2.6cqw 3cqw' }}
           >
-            <span style={{ width: '1cqw', alignSelf: 'stretch', borderRadius: 999, background: '#7151f5' }} />
+            <span style={{ width: '1cqw', alignSelf: 'stretch', borderRadius: 999, background: accent }} />
             <span className="flex min-w-px flex-1 flex-col">
-              <span style={{ fontSize: '3.4cqw', fontWeight: 600 }}>{title}</span>
+              <span style={{ fontSize: '3.4cqw', fontWeight: 600, color: tint ? ACCENTS[tint].linkText : undefined }}>
+                {title}
+              </span>
               <span style={{ fontSize: '2.8cqw', color: '#8b8f98' }}>Jul {day} · 10:00</span>
             </span>
           </span>
@@ -113,14 +119,14 @@ function PhoneScreen() {
  * The handset fills the pane's height and takes its width from the 9:19 ratio,
  * so the device grows with the window instead of sitting at one fixed size.
  */
-function Phone() {
+function Phone({ tint }: { tint?: Accent }) {
   return (
     <div
       className="h-full max-w-full shrink-0 rounded-[42px] p-[10px]"
       style={{ background: BEZEL, aspectRatio: '9 / 19', boxShadow: '0 24px 60px rgba(0,0,0,0.35)' }}
     >
-      <div className="size-full overflow-clip rounded-[32px]">
-        <PhoneScreen />
+      <div className="relative size-full overflow-clip rounded-[32px]">
+        <PhoneScreen tint={tint} />
       </div>
     </div>
   );
@@ -236,7 +242,7 @@ function PreviewCard() {
 /* -------------------------------------------------------------------- pane */
 
 /** What the Mobile app tab shows: the handset, and how to open it on a real one. */
-export function MobilePreview({ version }: { version: Version }) {
+export function MobilePreview({ version, tint }: { version: Version; tint?: Accent }) {
   const isV2 = version === 'v2';
   return (
     <div
@@ -251,7 +257,7 @@ export function MobilePreview({ version }: { version: Version }) {
       */}
       <div className="flex h-full w-full items-stretch gap-[24px] p-[24px]">
         <div className="flex min-w-px flex-1 items-stretch justify-center">
-          <Phone />
+          <Phone tint={tint} />
         </div>
         <PreviewCard />
       </div>

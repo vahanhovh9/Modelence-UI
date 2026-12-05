@@ -10,11 +10,11 @@ import { ProdPanel } from './components/ProdPanel';
 import { SandboxPanel } from './components/SandboxPanel';
 import { ResizeHandle } from './components/ResizeHandle';
 import type { Theme } from './components/ThemeSwitcher';
-import { TopBar } from './components/TopBar';
+import { PROJECTS, TopBar } from './components/TopBar';
 import type { Version } from './version';
 import { usePublish } from './publish';
 import { useFakeAgent } from './agent/useFakeAgent';
-import { PROD_FIX_PROMPT } from './agent/script';
+import { PROD_FIX_PROMPT, RED_PROMPT, RED_SCRIPT } from './agent/script';
 import { RESIZE_HANDLES, useFloatingWindow } from './useFloatingWindow';
 
 const RELOAD_MS = 1400;
@@ -70,6 +70,9 @@ export default function App() {
   const [environment, setEnvironment] = useState('Sandbox');
   const [target, setTarget] = useState<'Web' | 'Mobile app' | 'Dashboard'>('Web');
   const [view, setView] = useState<'builder' | 'dashboard' | 'design'>('builder');
+  const [project, setProject] = useState<string>(PROJECTS[0].name);
+  /** Projects whose generated app the agent has recoloured red. */
+  const [redProjects, setRedProjects] = useState<ReadonlySet<string>>(() => new Set());
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
@@ -105,7 +108,26 @@ export default function App() {
 
   // Prod swaps the app preview for the environment console.
   const isProd = environment === 'Prod';
-  const agent = isProd ? prodAgent : buildAgent;
+  /*
+   * Asking the Product design diary agent for red runs the recolour script,
+   * and the preview switches to red once that turn finishes.
+   */
+  const buildSend = useCallback(
+    (text: string) => {
+      if (project !== 'Product design diary' || !RED_PROMPT.test(text)) return buildAgent.send(text);
+      const owner = project;
+      return buildAgent.send(text, {
+        script: RED_SCRIPT,
+        onDone: () => {
+          setRedProjects((prev) => new Set(prev).add(owner));
+          reload();
+        },
+      });
+    },
+    [buildAgent, project, reload]
+  );
+  const agent = isProd ? prodAgent : { ...buildAgent, send: buildSend };
+  const tint = redProjects.has(project) ? 'red' : undefined;
 
   const bar = (
     <TopBar
@@ -115,6 +137,8 @@ export default function App() {
       onOpenDashboard={() => setView('dashboard')}
       target={target}
       onTargetChange={setTarget}
+      project={project}
+      onProjectChange={setProject}
       publish={{
         phase: publishPhase,
         steps: publishSteps,
@@ -238,9 +262,9 @@ export default function App() {
     // Sandbox's own console, reached from the Dashboard tab.
     <SandboxPanel />
   ) : target === 'Mobile app' ? (
-    <MobilePreview version={version} />
+    <MobilePreview version={version} tint={tint} />
   ) : (
-    <BuilderPreview reloading={reloading} version={version} />
+    <BuilderPreview reloading={reloading} version={version} tint={tint} />
   );
   const tab = <AgentTab collapsed={agentMode === 'collapsed'} onExpand={() => setAgentMode('docked')} />;
 

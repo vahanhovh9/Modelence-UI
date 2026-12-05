@@ -112,7 +112,7 @@ export function ChatPanel({
             setScrolled(el.scrollTop > 2);
             atBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
           }}
-            className="flex h-full w-full flex-col items-start gap-[16px] overflow-y-auto"
+            className="flex h-full w-full flex-col items-start gap-[16px] overflow-x-hidden overflow-y-auto"
           >
             {/*
               The Prod agent is not the build agent. Saying so up front stops
