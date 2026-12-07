@@ -28,7 +28,7 @@ export function Button({
 } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const tone =
     variant === 'main'
-      ? 'bg-button-main-bg text-grey-0 hover:bg-button-main-hover'
+      ? 'bg-button-main-fill text-button-main-text hover:bg-button-main-fill-hover'
       : variant === 'primary'
         ? 'bg-button-primary-bg text-button-primary-text hover:opacity-90'
         : variant === 'outline'

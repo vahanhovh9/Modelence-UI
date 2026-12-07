@@ -47,7 +47,7 @@
 
   --color-border-main: #242424;
   --color-border-highlight: #4a4a4a;
-  --color-border-chat: var(--color-purple-300);
+  --color-border-chat: color-mix(in srgb, var(--color-purple-300) 45%, transparent);
 
   --color-text-main: #d4d1d1;
   --color-text-selected: #ffffff;
@@ -59,6 +59,9 @@
 
   --color-button-main-bg: #7151f5;
   --color-button-main-hover: #8468f7;
+  --color-button-main-fill: #2b1f66;
+  --color-button-main-fill-hover: #362880;
+  --color-button-main-text: #b9a6ff;
   --color-button-secondary-bg: #363636;
   --color-button-secondary-hover: #444444;
   --color-button-secondary-text: #edeceb;
@@ -210,7 +213,7 @@
 
   --color-border-main: #edeceb;
   --color-border-highlight: #d4d1d1;
-  --color-border-chat: #d0c7f4;
+  --color-border-chat: #e4defa;
 
   --color-text-main: #5e5e5e;
   --color-text-selected: #000000;
@@ -222,6 +225,9 @@
 
   --color-button-main-bg: #693ded;
   --color-button-main-hover: #7c56f0;
+  --color-button-main-fill: #e4dcff;
+  --color-button-main-fill-hover: #d8cdff;
+  --color-button-main-text: #4b23c8;
   --color-button-secondary-bg: #edeceb;
   --color-button-secondary-hover: #e0dedc;
   --color-button-secondary-text: #0e0e0e;
@@ -278,6 +284,9 @@
   --color-border-chat: #484848;
   --color-button-main-bg: #cfcfcf;
   --color-button-main-hover: #dedede;
+  --color-button-main-fill: var(--color-button-main-bg);
+  --color-button-main-fill-hover: var(--color-button-main-hover);
+  --color-button-main-text: var(--color-grey-0);
 }
 
 :root[data-version='v2'][data-theme='bright'] {
@@ -301,6 +310,9 @@
 
   --color-button-main-bg: #1f1f1f;
   --color-button-main-hover: #333333;
+  --color-button-main-fill: var(--color-button-main-bg);
+  --color-button-main-fill-hover: var(--color-button-main-hover);
+  --color-button-main-text: var(--color-grey-0);
   --color-button-secondary-bg: #edeceb;
   --color-button-secondary-hover: #e0dedc;
   --color-button-secondary-text: #0e0e0e;
